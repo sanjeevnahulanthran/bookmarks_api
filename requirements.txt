@@ -1,3 +1,5 @@
 Django
+djangorestframework
+djangorestframework-simplejwt[crypto]
 psycopg[binary]
 python-dotenv
