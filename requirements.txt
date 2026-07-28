@@ -4,3 +4,4 @@ djangorestframework-simplejwt[crypto]
 drf-spectacular
 psycopg[binary]
 python-dotenv
+jsonschema

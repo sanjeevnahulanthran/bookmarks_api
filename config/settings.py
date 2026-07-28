@@ -149,4 +149,6 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Bookmark API with JWT auth, bookmark CRUD, tag support, filtering, pagination, and stats.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "OAS_VERSION": "3.1.0",
+    "COMPONENT_SPLIT_REQUEST": True
 }

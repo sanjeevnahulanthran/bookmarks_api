@@ -1,4 +1,4 @@
-from rest_framework import generics, permissions, viewsets
+from rest_framework import generics, permissions, viewsets, serializers
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
@@ -7,7 +7,7 @@ from django.db import connection
 from django.db.models import Q
 from django.utils.dateparse import parse_date
 
-from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiTypes
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiTypes, OpenApiResponse, inline_serializer
 
 from .models import Bookmark, Tag
 from .serializers import RegisterSerializer, TagSerializer, BookmarkSerializer, BookmarkStatsSerializer
@@ -52,9 +52,57 @@ class RegisterView(generics.CreateAPIView):
                 description="Created on or before this date (YYYY-MM-DD).",
             ),
         ],
+        responses={
+            200: BookmarkSerializer,
+            401: OpenApiResponse(
+                response=inline_serializer(
+                    name="AuthErrorEnvelope",
+                    fields={
+                        "error": inline_serializer(
+                            name="AuthErrorBody",
+                            fields={
+                                "code": serializers.CharField(),
+                                "message": serializers.CharField(),
+                                "details": serializers.JSONField(required=False),
+                            },
+                        )
+                    },
+                ),
+                description="Not authenticated",
+            ),
+        },
     ),
     retrieve=extend_schema(summary="Retrieve a bookmark"),
-    create=extend_schema(summary="Create a bookmark"),
+    create=extend_schema(
+        summary="Create a bookmark",
+        request=BookmarkSerializer,
+        responses={
+            201: BookmarkSerializer,
+            400: OpenApiResponse(
+                response=inline_serializer(
+                    name="ValidationErrorEnvelope",
+                    fields={
+                        "error": inline_serializer(
+                            name="ValidationErrorBody",
+                            fields={
+                                "code": serializers.CharField(),
+                                "message": serializers.CharField(),
+                                "details": inline_serializer(
+                                    name="ValidationErrorDetails",
+                                    fields={
+                                        "field": serializers.CharField(),
+                                        "constraint": serializers.CharField(),
+                                        "limit": serializers.IntegerField(required=False),
+                                    },
+                                ),
+                            },
+                        )
+                    },
+                ),
+                description="Validation error",
+            ),
+        },
+    ),
     update=extend_schema(summary="Replace a bookmark"),
     partial_update=extend_schema(summary="Update a bookmark"),
     destroy=extend_schema(summary="Delete a bookmark"),
