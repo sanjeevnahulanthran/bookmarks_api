@@ -18,10 +18,18 @@ class RegisterSerializer(serializers.ModelSerializer):
         return User.objects.create_user(**validated_data)
 
 class TagSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(max_length=50)
+
     class Meta:
         model = Tag
         fields = ("id", "name")
         read_only_fields = ("id",)
+
+    def validate_name(self, value):
+        name = value.strip().lower()
+        if not name:
+            raise serializers.ValidationError("Tag name cannot be blank.")
+        return name
 
 
 class BookmarkSerializer(serializers.ModelSerializer):

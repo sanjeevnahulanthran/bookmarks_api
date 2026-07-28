@@ -3,7 +3,7 @@
 ## Introduction
 
 The Bookmarks API is a small but complete backend service that lets users save, tag, search, and manage web bookmarks.
-In it's current state, the project defines the models and can generate initial migrations. 
+The project defines the models and generates initial migrations. It also exposes API endpoints for User, Bookmarks and Tags to be used along with user registration and login endpoints. All endpoints require a valid JWT token. The Bookmarks endpoint contain full CRUD capability.
 
 ---
 
