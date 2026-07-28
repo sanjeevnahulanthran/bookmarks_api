@@ -1,11 +1,9 @@
-from django.contrib.auth import get_user_model
 from rest_framework import generics, permissions, viewsets
 
 from .models import Bookmark, Tag
 
 from .serializers import RegisterSerializer, TagSerializer, BookmarkSerializer
 
-User = get_user_model()
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer

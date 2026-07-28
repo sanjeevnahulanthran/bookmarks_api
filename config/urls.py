@@ -19,8 +19,6 @@ from django.urls import path, include
 
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from bookmarks.views import RegisterView
-
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("bookmarks.urls")),

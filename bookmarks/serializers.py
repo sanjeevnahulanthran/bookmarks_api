@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import Bookmark, Tag
@@ -25,27 +26,76 @@ class TagSerializer(serializers.ModelSerializer):
 
 class BookmarkSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
-    tags = serializers.PrimaryKeyRelatedField(
-        queryset=Tag.objects.all(),
-        many=True,
+    tags = serializers.ListField(
+        child=serializers.CharField(max_length=50),
         required=False,
+        allow_empty=True,
+        write_only=True,
     )
 
     class Meta:
         model = Bookmark
-        fields = ("id", "url", "title", "description", "user", "tags", "created_at", "updated_at")
+        fields = (
+            "id",
+            "url",
+            "title",
+            "description",
+            "user",
+            "tags",
+            "created_at",
+            "updated_at",
+        )
         read_only_fields = ("id", "user", "created_at", "updated_at")
 
+    def validate_tags(self, value):
+        cleaned = []
+        seen = set()
+
+        for raw_name in value:
+            name = raw_name.strip().lower()
+
+            if not name:
+                raise serializers.ValidationError("Tag names cannot be blank.")
+
+            if len(name) > 50:
+                raise serializers.ValidationError(f"Tag '{name}' is too long. Max length is 50 characters.")
+
+            if name in seen:
+                raise serializers.ValidationError(f"Duplicate tag '{name}' in request body.")
+
+            seen.add(name)
+            cleaned.append(name)
+
+        return cleaned
+
+    def _get_or_create_tags(self, tag_names):
+        tags = []
+        for name in tag_names:
+            tag, _ = Tag.objects.get_or_create(name=name)
+            tags.append(tag)
+        return tags
+
+    @transaction.atomic
     def create(self, validated_data):
-        tags = validated_data.pop("tags", [])
+        tag_names = validated_data.pop("tags", [])
         bookmark = Bookmark.objects.create(**validated_data)
-        if tags:
-            bookmark.tags.set(tags)
+
+        if tag_names:
+            bookmark.tags.set(self._get_or_create_tags(tag_names))
+
         return bookmark
 
+    @transaction.atomic
     def update(self, instance, validated_data):
-        tags = validated_data.pop("tags", None)
+        tag_names = validated_data.pop("tags", None)
         instance = super().update(instance, validated_data)
-        if tags is not None:
-            instance.tags.set(tags)
+
+        if tag_names is not None:
+            instance.tags.set(self._get_or_create_tags(tag_names))
+
         return instance
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["tags"] = sorted(instance.tags.values_list("name", flat=True))
+        return data
