@@ -8,8 +8,8 @@ from django.db.models import Q
 from django.utils.dateparse import parse_date
 
 from .models import Bookmark, Tag
-
 from .serializers import RegisterSerializer, TagSerializer, BookmarkSerializer
+from .pagination import BookmarkPagination
 
 
 class RegisterView(generics.CreateAPIView):
@@ -19,6 +19,7 @@ class RegisterView(generics.CreateAPIView):
 class BookmarkViewSet(viewsets.ModelViewSet):
     serializer_class = BookmarkSerializer
     permission_classes = [permissions.IsAuthenticated]
+    pagination_class = BookmarkPagination
 
     def get_queryset(self):
         queryset = (
