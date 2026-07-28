@@ -1,7 +1,11 @@
 from rest_framework import generics, permissions, viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
+
 from django.db import connection
+from django.db.models import Q
+from django.utils.dateparse import parse_date
 
 from .models import Bookmark, Tag
 
@@ -17,12 +21,41 @@ class BookmarkViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return (
+        queryset = (
             Bookmark.objects
             .filter(user=self.request.user)
             .prefetch_related("tags")
             .order_by("-created_at")
         )
+
+        tag = (self.request.query_params.get("tag") or "").strip()
+        q = (self.request.query_params.get("q") or "").strip()
+        from_value = self.request.query_params.get("from")
+        to_value = self.request.query_params.get("to")
+
+        if tag:
+            queryset = queryset.filter(tags__name__iexact=tag)
+
+        if q:
+            queryset = queryset.filter(
+                Q(title__icontains=q)
+                | Q(url__icontains=q)
+                | Q(description__icontains=q)
+            )
+
+        if from_value:
+            from_date = parse_date(from_value)
+            if from_date is None:
+                raise ValidationError({"from": "Use YYYY-MM-DD."})
+            queryset = queryset.filter(created_at__date__gte=from_date)
+
+        if to_value:
+            to_date = parse_date(to_value)
+            if to_date is None:
+                raise ValidationError({"to": "Use YYYY-MM-DD."})
+            queryset = queryset.filter(created_at__date__lte=to_date)
+
+        return queryset.distinct()
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
