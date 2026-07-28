@@ -3,7 +3,7 @@
 ## Introduction
 
 The Bookmarks API is a small but complete backend service that lets users save, tag, search, and manage web bookmarks.
-The project defines the models and generates initial migrations. It also exposes API endpoints for User, Bookmarks and Tags to be used along with user registration and login endpoints. All endpoints require a valid JWT token. The Bookmarks endpoint contain full CRUD capability.
+The project defines the models and generates initial migrations. It also exposes API endpoints for User, Bookmarks and Tags to be used along with user registration and login endpoints. All endpoints require a valid JWT token. The Bookmarks endpoint contain full CRUD capability. Test functions are included to test the various capabilities, conforming to OpenAPI 3.0 specification schemas.
 
 ---
 
@@ -12,6 +12,7 @@ The project defines the models and generates initial migrations. It also exposes
 bookmarks_api/  
 ├─ bookmarks/
     └── migrations/
+    └── tests/
 ├─ config/
 ├─ .env.template
 ├─ docker-compose.yml
@@ -42,7 +43,12 @@ bookmarks_api/
 1. `docker compose exec db psql -U postgres -d bookmarks_db -c "\dt"` - Check to see if migrations have completed successfully. Should see quite a few tables
 1. `python manage.py createsuperuser` - Create an admin user
 1. `python manage.py runserver` - Run the development server
-1. Navigate to [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+1. Navigate to [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/) to access the admin panel
+
+---
+
+# Running the tests
+1. `python manage.py test bookmarks.tests.test_full_validation_w_openapi`
 
 ---
 
