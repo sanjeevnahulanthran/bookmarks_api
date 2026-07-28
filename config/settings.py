@@ -141,6 +141,7 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "bookmarks.pagination.BookmarkPagination",
     "PAGE_SIZE": 10,
+    "EXCEPTION_HANDLER": "config.exception_handlers.custom_exception_handler",
 }
 
 SPECTACULAR_SETTINGS = {
