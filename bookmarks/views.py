@@ -7,8 +7,10 @@ from django.db import connection
 from django.db.models import Q
 from django.utils.dateparse import parse_date
 
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiTypes
+
 from .models import Bookmark, Tag
-from .serializers import RegisterSerializer, TagSerializer, BookmarkSerializer
+from .serializers import RegisterSerializer, TagSerializer, BookmarkSerializer, BookmarkStatsSerializer
 from .pagination import BookmarkPagination
 
 
@@ -16,7 +18,49 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
+@extend_schema_view(
+    list=extend_schema(
+        summary="List bookmarks",
+        description="Returns bookmarks owned by the authenticated user.",
+        parameters=[
+            OpenApiParameter(
+                name="tag",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Filter by tag name.",
+            ),
+            OpenApiParameter(
+                name="q",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Search title, URL, and description.",
+            ),
+            OpenApiParameter(
+                name="from",
+                type=OpenApiTypes.DATE,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Created on or after this date (YYYY-MM-DD).",
+            ),
+            OpenApiParameter(
+                name="to",
+                type=OpenApiTypes.DATE,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Created on or before this date (YYYY-MM-DD).",
+            ),
+        ],
+    ),
+    retrieve=extend_schema(summary="Retrieve a bookmark"),
+    create=extend_schema(summary="Create a bookmark"),
+    update=extend_schema(summary="Replace a bookmark"),
+    partial_update=extend_schema(summary="Update a bookmark"),
+    destroy=extend_schema(summary="Delete a bookmark"),
+)
 class BookmarkViewSet(viewsets.ModelViewSet):
+    queryset = Bookmark.objects.all()
     serializer_class = BookmarkSerializer
     permission_classes = [permissions.IsAuthenticated]
     pagination_class = BookmarkPagination
@@ -66,6 +110,11 @@ class TagViewSet(viewsets.ModelViewSet):
     serializer_class = TagSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+@extend_schema(
+    summary="Bookmark stats",
+    description="Returns aggregate bookmark statistics for the authenticated user.",
+    responses=BookmarkStatsSerializer,
+)
 class BookmarkStatsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 

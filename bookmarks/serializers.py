@@ -107,3 +107,17 @@ class BookmarkSerializer(serializers.ModelSerializer):
         data = super().to_representation(instance)
         data["tags"] = sorted(instance.tags.values_list("name", flat=True))
         return data
+
+class TagStatSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    count = serializers.IntegerField()
+
+class MonthStatSerializer(serializers.Serializer):
+    month = serializers.CharField()
+    count = serializers.IntegerField()
+
+class BookmarkStatsSerializer(serializers.Serializer):
+    total_bookmarks = serializers.IntegerField()
+    total_tags = serializers.IntegerField()
+    top_tags = TagStatSerializer(many=True)
+    bookmarks_per_month = MonthStatSerializer(many=True)
